@@ -245,6 +245,7 @@ works), **Results** (how well it performs).
 
     # ── Study area map ─────────────────────────────────────────────────────
     st.subheader("📍 Study Area: Röbäcksdalen Field Station, Umeå, Sweden")
+    st.markdown("Basemap source: Google Maps satellite imagery")
 
     field_polys = load_field_polygons()
 
