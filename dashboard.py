@@ -1,7 +1,6 @@
-# ══════════════════════════════════════════════════════════════════════════
-# CyberGrass 2.0 — Winter Kill Dashboard  (v2 — all 6 issues fixed)
+# CyberGrass 2.0: Potential Winter Kill Dashboard 
 # Run: streamlit run dashboard.py
-# ══════════════════════════════════════════════════════════════════════════
+
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
@@ -12,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 import json, math
 
-# ── Config ─────────────────────────────────────────────────────────────────
+# Config 
 ASSET_DIR = Path(__file__).parent / "13_dashboard_assets"
 
 st.set_page_config(
@@ -21,7 +20,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded")
 
-# ── Cached loaders ─────────────────────────────────────────────────────────
+# Cached loaders 
 @st.cache_data
 def load_manifest():
     p = ASSET_DIR / "manifest.json"
@@ -111,7 +110,7 @@ df_cent     = load_meta("field_centroids.csv")
 df_missions = load_missions()
 df_idx      = load_idx_stats()
 
-# ── Constants ──────────────────────────────────────────────────────────────
+# Constants 
 FIELD_COLORS = {
     "F12":"#1f77b4","EXP2":"#ff7f0e","F17":"#2ca02c",
     "F17B":"#98df8a","F21":"#d62728","EXP1":"#9467bd"}
@@ -163,7 +162,7 @@ def show_img(rel, caption=""):
     else:
         st.warning(f"Image not found: {Path(rel).name}")
 
-# ── Sidebar ────────────────────────────────────────────────────────────────
+#  Sidebar
 try:
     _logo = ASSET_DIR / "drone_pic.jpeg"
     if _logo.exists():
@@ -195,9 +194,9 @@ page = st.sidebar.radio("Navigate", [
     "Results",
     "Findings & Discussion"])
 
-# ══════════════════════════════════════════════════════════════════════════
+
 # PAGE 1 — OVERVIEW
-# ══════════════════════════════════════════════════════════════════════════
+
 if page == "Overview":
     st.title("Quantifying Potential Winter Kill in Nordic Leys")
     st.markdown(
@@ -206,7 +205,7 @@ if page == "Overview":
         "Missions' Timeline: 23 April- 11 June 2025"
         "  \n")
 
-    # ── What is this? ────────────────────────────────────────────────────
+    # What is this?
     with st.container(border=True):
         st.markdown("""
 ##### Background
@@ -230,7 +229,7 @@ Use the sidebar to explore: **Field Viewer** (raw imagery), **DL Pipeline** (how
 works), **Results** (how well it performs).
 """)
 
-    # ── Metrics row ────────────────────────────────────────────────────────
+    # Metrics row 
     c1,c2,c3,c4,c5 = st.columns(5)
     c1.metric("Fields monitored", "6",
               help="5 natural fields (F12, EXP2, F17, F17b, F21) + 1 experimental (EXP1: herbicide strip design)")
@@ -243,7 +242,7 @@ works), **Results** (how well it performs).
               help="HA_final_v2 training mIoU on HA annotation dataset")
     st.divider()
 
-    # ── Study area map ─────────────────────────────────────────────────────
+    # Study area map 
     st.subheader("📍 Study Area: Röbäcksdalen Field Station, Umeå, Sweden")
     st.markdown("Basemap source: Google Maps satellite imagery")
 
@@ -321,7 +320,7 @@ works), **Results** (how well it performs).
                     hoverinfo="none",
                     showlegend=show_leg))
 
-                # ── Leader line + label ────────────────────────────────────
+                # Leader line + label 
                 # Skip EXP1/EXP2 LA (same polygon as HA, labeled once)
                 if field in ("EXP1", "EXP2") and alt == "LA":
                     continue
@@ -432,7 +431,7 @@ works), **Results** (how well it performs).
             "⚠ Field mask shapefiles not found- showing approximate field footprints "
             "(computed from LA pixel counts × GSD).")
 
-# ── Mission timeline (all 62 flights) ──────────────────────────────────
+# Mission timeline (all 62 flights) 
     st.subheader("📅 Mission Timeline: 62 UAV Flights between Late April and Early June 2025")
     st.markdown("Double click on legend to isolate missions based on type")
 
@@ -448,7 +447,7 @@ works), **Results** (how well it performs).
     else:
         df_tl = df_missions.copy()
 
-        # ── Build inference key set from df_wk ──────────────────────────────
+        # Build inference key set from df_wk
         # Key: (field_upper, altitude, date_str YYYYMMDD)
         if not df_wk.empty:
             wk_keys = set(
@@ -498,7 +497,7 @@ works), **Results** (how well it performs).
             "Blue = LA (0.93 cm/px) · Red = HA (3.67 cm/px)")    
     
 
-    # ── Pipeline summary ───────────────────────────────────────────────────
+    # Pipeline summary
     st.subheader("🔄 Pipeline Overview")
     st.caption(
         "From raw drone flight to a validated damage map, in seven steps- "
@@ -525,9 +524,7 @@ works), **Results** (how well it performs).
 
 
 
-# ══════════════════════════════════════════════════════════════════════════
 # PAGE 2 — FIELD VIEWER
-# ══════════════════════════════════════════════════════════════════════════
 elif page == "Field Viewer":
     st.title("Field Viewer: RGB Imagery & Spectral Indices")
     st.markdown(
@@ -578,7 +575,7 @@ see whether a field is greening up (recovering) or staying damaged.
         list(INDEX_LONG.keys()),
         format_func=lambda i: f"{i}  [{INDEX_SENSOR.get(i,'')}]")
 
-    # ── RGB + Index side by side ───────────────────────────────────────────
+    # RGB + Index side by side
     st.subheader(
         f"Field {sel_field}  ·  {sel_alt}  ·  "
         f"{sel_date[:4]}-{sel_date[4:6]}-{sel_date[6:]}")
@@ -613,7 +610,7 @@ see whether a field is greening up (recovering) or staying damaged.
             st.info(f"{sel_index} not available for this date/altitude. "
                     f"(3 missions have no index files.)")
 
-    # ── WK metrics for selected date ───────────────────────────────────────
+    # Potential WK metrics for selected date
     if not df_wk.empty:
         mask = ((df_wk["field"]==sel_field) &
                 (df_wk["altitude"]==sel_alt) &
@@ -630,7 +627,7 @@ see whether a field is greening up (recovering) or staying damaged.
                 "ℹ️ Potential Winter Kill (WK) metrics shown here as contextual reference for the selected date. "
                 "Full temporal analysis available in the **Results** page.") 
 
-    # ── Index trend section ────────────────────────────────────────────────
+    #  Index trend section 
     st.divider()
     st.subheader(f"📈 {sel_index} Temporal Trend: All Fields")
 
@@ -710,9 +707,8 @@ see whether a field is greening up (recovering) or staying damaged.
                     + ("  ⚠ F21/LA excluded from multispectral indices- Pix4D calibration artefact on 2025-05-18."
                         if sel_index in MULTISPECTRAL_INDICES else ""))
 
-# ══════════════════════════════════════════════════════════════════════════
+
 # PAGE 3 — DL PIPELINE
-# ══════════════════════════════════════════════════════════════════════════
 elif page == "DL Pipeline":
     st.title("Deep Learning Pipeline")
     st.markdown(
@@ -872,9 +868,9 @@ since image detail differs enough between them that a single model underperforms
                     ca.metric("Green %",      f"{r['green_pct']:.1f}%")
                     cb.metric("Potential Winter Kill %",f"{r['wk_pct']:.1f}%")
 
-# ══════════════════════════════════════════════════════════════════════════
+
 # PAGE 4 — RESULTS
-# ══════════════════════════════════════════════════════════════════════════
+
 elif page == "Results":
     st.title("Results")
 
@@ -883,7 +879,7 @@ elif page == "Results":
         "✅ Ring Validation",
         "🗺️ Reseeding Maps"])
 
-    # ── Tab 1: Temporal WK ─────────────────────────────────────────────────
+    # Tab 1: Temporal WK
     with tab1:
         st.subheader("Winter Kill Fraction Over Time: LA vs HA")
         if df_wk.empty:
@@ -925,7 +921,7 @@ elif page == "Results":
                     "EXP1 shows no monotonic recovery: herbicide strip design, "
                     "not natural winter kill.")
 
-    # ── Tab 2: Ring Validation ─────────────────────────────────────────────
+    # Tab 2: Ring Validation 
     with tab2:
         st.subheader("Ring Plot Validation: All 5 Fields")
         with st.expander("What is a ring plot and why validate this way?"):
@@ -960,7 +956,7 @@ corresponds to real, human-observable field damage and not just an image artefac
                          "Bias":"{:+.1f}%","Adj":"{:.1f}%"}))
             st.dataframe(styled, hide_index=True, use_container_width=True)
 
-        # ── Curated validation plots only ─────────────────────────────────
+        # Curated validation plots only
         st.divider()
         st.subheader("Validation Plots")
 
@@ -1013,7 +1009,7 @@ corresponds to real, human-observable field damage and not just an image artefac
             else:
                 st.info("No validation plot PNGs found in validation_plots/.")
 
-    # ── Tab 3: Reseeding Maps ──────────────────────────────────────────────
+    # Tab 3: Reseeding Maps 
     with tab3:
         st.subheader("Reseeding Priority Maps")
         st.markdown(
@@ -1107,9 +1103,8 @@ corresponds to real, human-observable field damage and not just an image artefac
             st.info("reseeding_summary.csv not found.")
 
 
-# ══════════════════════════════════════════════════════════════════════════
+
 # PAGE 5 — FINDINGS & DISCUSSION
-# ══════════════════════════════════════════════════════════════════════════
 elif page == "Findings & Discussion":
     st.title("Findings, Discussion & Conclusion")
     st.markdown(
@@ -1117,7 +1112,7 @@ elif page == "Findings & Discussion":
         "where it can't yet, and what comes next. The **Results** page shows "
         "the evidence; this page interprets it.")
 
-    # ── Key Findings ─────────────────────────────────────────────────────
+    # Key Findings 
     st.subheader("🔑 Key Findings")
 
     with st.container(border=True):
@@ -1158,7 +1153,7 @@ bare soil, standing water, or shadow, which is why the dashboard never claims
 to measure winter kill directly.
 """)
 
-    # ── Discussion ──────────────────────────────────────────────────────────
+    # Discussion 
     st.subheader("💬 Discussion")
 
     disc_tab1, disc_tab2 = st.tabs(["Interpreting the Results", "Limitations"])
@@ -1225,7 +1220,7 @@ proxy for winter kill - but they do mark where the evidence is strong versus
 where it is still preliminary.
 """)
 
-    # ── Conclusion ────────────────────────────────────────────────────────
+    #  Conclusion 
     st.subheader("✅ Conclusion")
     with st.container(border=True):
         st.markdown("""
